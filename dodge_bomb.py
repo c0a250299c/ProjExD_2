@@ -23,20 +23,38 @@ def check_bound(rct:pg.Rect) -> tuple[bool,bool]:
         tate = False
     return yoko, tate
 
-def gameover(screen: pg.Surface) -> None:
-    black_img = pg.Surface((WIDTH, HEIGHT))
-    pg.draw.rect(black_img, (0, 0, 0), (0, 0,WIDTH,HEIGHT))
-    black_img.set_alpha(200)
-    fonto = pg.font.Font(None, 80)
-    txt = fonto.render("Game Over",True, (255, 255, 255))
-    black_img.blit(txt, [400,300 ])
-    kouka_img = pg.image.load("fig/8.png") 
-    black_img.blit(kouka_img,[350, 300])
-    black_img.blit(kouka_img,[710, 300])
-    screen.blit(black_img,(0,0))
-    pg.display.update()
-    time.sleep(5)
+def gameover(screen: pg.Surface) -> None:  # 課題1: ゲームオーバー画面を表示する関数
+    """
+        引数:screen
+        戻り値:なし
+        ゲームオーバーの画面
+    """
+    black_img = pg.Surface((WIDTH, HEIGHT))  # 課題1: ブラックアウト用の空Surfaceを作成
+    pg.draw.rect(black_img, (0, 0, 0), (0, 0,WIDTH,HEIGHT))  # 課題1: 黒い矩形を描画
+    black_img.set_alpha(200)  # 課題1: 半透明に設定
+    fonto = pg.font.Font(None, 80)  # 課題1: フォントの設定
+    txt = fonto.render("Game Over",True, (255, 255, 255))  # 課題1: 文字列Surfaceの作成
+    black_img.blit(txt, [400,300 ])  # 課題1: 文字列を黒いSurfaceに貼り付け
+    kouka_img = pg.image.load("fig/8.png")  # 課題1: 泣いているこうかとん画像の読み込み
+    black_img.blit(kouka_img,[350, 300])  # 課題1: 左側のこうかとんを貼り付け
+    black_img.blit(kouka_img,[710, 300])  # 課題1: 右側のこうかとんを貼り付け
+    screen.blit(black_img,(0,0))  # 課題1: 画面にブラックアウトSurfaceを貼り付け
+    pg.display.update()  # 課題1: 画面を更新して表示
+    time.sleep(5)  # 課題1: 5秒間停止
 
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:  # 課題2: 拡大爆弾Surfaceリストと加速度リストを準備する関数
+    """
+        引数:なし
+        戻り値:拡大爆弾Surfaceのリストと加速度リストのタプル
+        """
+    bb_imgs=[]  # 課題2: 拡大爆弾Surfaceを格納する空リスト
+    for r in range(1, 11):  # 課題2: 10段階のサイズでループ
+        bb_img = pg.Surface((20*r, 20*r))  # 課題2: rに応じたサイズの空Surfaceを作成
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r)  # 課題2: 赤い円を描画
+        bb_img.set_colorkey((0, 0, 0))  # 課題2: 黒い余白を透過設定
+        bb_imgs.append(bb_img)  # 課題2: リストに爆弾Surfaceを追加
+    bb_accs = [a for a in range(1, 11)]  # 課題2: 1〜10の加速度リストを作成
+    return bb_imgs, bb_accs  # 課題2: 2つのリストのタプルを返す
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -54,13 +72,20 @@ def main():
     vx, vy = +5 , +5  # 爆弾の速度
     clock = pg.time.Clock()
     tmr = 0
+    bb_imgs, bb_accs=init_bb_imgs()  # 課題2: 拡大爆弾リストと加速度リストを取得
     while True:
+        avx = vx*bb_accs[min(tmr//500, 9)]  # 課題2: 時間経過に応じた横方向の加速速度を計算
+        avy = vy * bb_accs[min(tmr//500, 9)]  # 課題2: 時間経過に応じた縦方向の加速速度を計算
+        bb_img = bb_imgs[min(tmr//500, 9)]  # 課題2: 時間経過に応じたサイズの爆弾Surfaceに切り替え
+        bb_rct.height = bb_img.get_rect().height  # 課題2: 爆弾Rectの高さを更新
+        bb_rct.width = bb_img.get_rect().width  # 課題2: 爆弾Rectの幅を更新
+
         for event in pg.event.get():
             if event.type == pg.QUIT: 
                 return
 
         if kk_rct.colliderect(bb_rct): #こうかとんと爆弾がぶつかってたら
-            gameover(screen)
+            gameover(screen)  # 課題1: ゲームオーバー画面の呼び出し
             print("ゲームオーバー")
             return  # ゲームオーバー
         screen.blit(bg_img, [0, 0]) 
@@ -83,7 +108,7 @@ def main():
         if check_bound(kk_rct) != (True,True):  # 横か縦がはみ出てたたら
             kk_rct.move_ip(-sum_mv[0],-sum_mv[1]) # 更新前の位置に戻す
         screen.blit(kk_img, kk_rct)
-        bb_rct.move_ip(vx, vy)  # 爆弾の移動
+        bb_rct.move_ip(avx, avy)  # 爆弾の移動（課題2: 加速後の速度avx, avyを使用）
         yoko, tate = check_bound(bb_rct)
         if not yoko:  # 横にはみ出ていたら
             vx *= -1
