@@ -1,5 +1,6 @@
 import os
 import random
+import time
 import sys
 import pygame as pg
 
@@ -21,6 +22,21 @@ def check_bound(rct:pg.Rect) -> tuple[bool,bool]:
     if rct.top < 0 or HEIGHT < rct.bottom:  # 縦方向のはみだし判定
         tate = False
     return yoko, tate
+
+def gameover(screen: pg.Surface) -> None:
+    black_img = pg.Surface((WIDTH, HEIGHT))
+    pg.draw.rect(black_img, (0, 0, 0), (0, 0,WIDTH,HEIGHT))
+    black_img.set_alpha(200)
+    fonto = pg.font.Font(None, 80)
+    txt = fonto.render("Game Over",True, (255, 255, 255))
+    black_img.blit(txt, [400,300 ])
+    kouka_img = pg.image.load("fig/8.png") 
+    black_img.blit(kouka_img,[350, 300])
+    black_img.blit(kouka_img,[710, 300])
+    screen.blit(black_img,(0,0))
+    pg.display.update()
+    time.sleep(5)
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -44,6 +60,7 @@ def main():
                 return
 
         if kk_rct.colliderect(bb_rct): #こうかとんと爆弾がぶつかってたら
+            gameover(screen)
             print("ゲームオーバー")
             return  # ゲームオーバー
         screen.blit(bg_img, [0, 0]) 
