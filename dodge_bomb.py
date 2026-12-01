@@ -67,7 +67,6 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
      """
     kk_img = pg.image.load("fig/3.png")  # 課題3: 左向きの元画像を読み込み
     kk_img_2 = pg.transform.flip(kk_img, True, False)  # 課題3: 左右反転した右向き画像を作成
-
     kk_dict = {
     ( 0, 0): pg.transform.rotozoom(kk_img,0,1.0), # キー押下がない場合
     (+5, 0): pg.transform.rotozoom(kk_img_2,0,1.0), # 右
