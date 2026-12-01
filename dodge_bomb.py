@@ -56,6 +56,29 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:  # 課題2: 拡大爆�
     bb_accs = [a for a in range(1, 11)]  # 課題2: 1〜10の加速度リストを作成
     return bb_imgs, bb_accs  # 課題2: 2つのリストのタプルを返す
 
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    """
+        引数:なし
+        戻り値: kk_dict 辞書
+        移動によっての画像の変更
+     """
+    kk_img = pg.image.load("fig/3.png")  # 課題3: 左向きの元画像を読み込み
+    kk_img_2 = pg.transform.flip(kk_img, True, False)  # 課題3: 左右反転した右向き画像を作成
+
+    kk_dict = {
+    ( 0, 0): pg.transform.rotozoom(kk_img,0,1.0), # キー押下がない場合
+    (+5, 0): pg.transform.rotozoom(kk_img_2,0,1.0), # 右
+    (+5,-5): pg.transform.rotozoom(kk_img_2,45,1.0), # 右上
+    ( 0,-5): pg.transform.rotozoom(kk_img_2,90,1.0), # 上
+    ( -5,-5): pg.transform.rotozoom(kk_img,-45,1.0), # 左上
+    ( -5,0): pg.transform.rotozoom(kk_img,0,1.0), # 左
+    ( -5,+5): pg.transform.rotozoom(kk_img,45,1.0), # 左下
+    ( 0,+5): pg.transform.rotozoom(kk_img_2,-90,1.0), # 下
+    ( +5,+5): pg.transform.rotozoom(kk_img_2,-45,1.0), # 右下
+    }
+    return kk_dict
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -73,6 +96,7 @@ def main():
     clock = pg.time.Clock()
     tmr = 0
     bb_imgs, bb_accs=init_bb_imgs()  # 課題2: 拡大爆弾リストと加速度リストを取得
+    kk_imgs = get_kk_imgs()
     while True:
         avx = vx*bb_accs[min(tmr//500, 9)]  # 課題2: 時間経過に応じた横方向の加速速度を計算
         avy = vy * bb_accs[min(tmr//500, 9)]  # 課題2: 時間経過に応じた縦方向の加速速度を計算
@@ -104,6 +128,7 @@ def main():
             if key_lst[key]:
                 sum_mv[0] += mv[0]  # 横移動量
                 sum_mv[1] += mv[1]  # 縦移動量
+        kk_img = kk_imgs[tuple(sum_mv)]
         kk_rct.move_ip(sum_mv)
         if check_bound(kk_rct) != (True,True):  # 横か縦がはみ出てたたら
             kk_rct.move_ip(-sum_mv[0],-sum_mv[1]) # 更新前の位置に戻す
