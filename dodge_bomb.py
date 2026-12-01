@@ -9,6 +9,19 @@ DELTA ={pg.K_UP:(0, -5),pg.K_DOWN:(0, +5),pg.K_LEFT:(-5, 0),pg.K_RIGHT:(+5, 0)} 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
+def check_bound(rct:pg.Rect) -> tuple[bool,bool]:
+    """
+    引数:こうかとん Rect or 爆弾Rect(Surfaceじゃないよ)
+    戻り値:タプル(横方向判定結果，縦方向判定結果)
+    画面内ならtrue 画面外ならFalse
+    """
+    yoko, tate = True,True
+    if rct.left < 0 or WIDTH < rct.right:  # 横方向のはみだし判定
+        yoko = False
+    if rct.top < 0 or HEIGHT < rct.bottom:  # 縦方向のはみだし判定
+        tate = False
+    return yoko, tate
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -46,8 +59,15 @@ def main():
                 sum_mv[0] += mv[0]  # 横移動量
                 sum_mv[1] += mv[1]  # 縦移動量
         kk_rct.move_ip(sum_mv)
+        if check_bound(kk_rct) != (True,True):  # 横か縦がはみ出てたたら
+            kk_rct.move_ip(-sum_mv[0],-sum_mv[1]) # 更新前の位置に戻す
         screen.blit(kk_img, kk_rct)
         bb_rct.move_ip(vx, vy)  # 爆弾の移動
+        yoko, tate = check_bound(bb_rct)
+        if not yoko:  # 横にはみ出ていたら
+            vx *= -1
+        if not tate:  # 縦にはみ出ていたら
+            vy *= -1
         screen.blit(bb_img, bb_rct)  # 爆弾の描画
         pg.display.update()
         tmr += 1
