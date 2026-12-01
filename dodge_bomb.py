@@ -23,6 +23,7 @@ def check_bound(rct:pg.Rect) -> tuple[bool,bool]:
         tate = False
     return yoko, tate
 
+
 def gameover(screen: pg.Surface) -> None:  # 課題1: ゲームオーバー画面を表示する関数
     """
         引数:screen
@@ -42,6 +43,7 @@ def gameover(screen: pg.Surface) -> None:  # 課題1: ゲームオーバー画�
     pg.display.update()  # 課題1: 画面を更新して表示
     time.sleep(5)  # 課題1: 5秒間停止
 
+
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:  # 課題2: 拡大爆弾Surfaceリストと加速度リストを準備する関数
     """
         引数:なし
@@ -55,6 +57,7 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:  # 課題2: 拡大爆�
         bb_imgs.append(bb_img)  # 課題2: リストに爆弾Surfaceを追加
     bb_accs = [a for a in range(1, 11)]  # 課題2: 1〜10の加速度リストを作成
     return bb_imgs, bb_accs  # 課題2: 2つのリストのタプルを返す
+
 
 def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     """
